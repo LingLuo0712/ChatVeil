@@ -26,3 +26,14 @@ python docs/evidence/protocol.py
 ```
 
 测试脚本依赖断言，请勿使用 Python 优化模式。模型权重和本地数据不随仓库发布。
+
+## 文字片段识别
+
+[规则模块](chatveil/spans.py)扫描手机号、证件号码、尾号和自定义字面词。中文数字和全角数字按等长字符转换匹配，返回原文中的 Unicode 码点区间，左闭右开。完全相同的候选会去重，位置非法或片段交叠会触发 `ReviewRequired`，调用方必须停止处理。通过位置检查不代表没有漏检。
+
+使用 Python 3.12 标准库即可运行单元测试和固定样本回放。
+
+```bash
+python -m unittest discover -s tests -v
+python -m experiments.replay
+```
