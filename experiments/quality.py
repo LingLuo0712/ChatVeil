@@ -35,10 +35,11 @@ if __name__ == "__main__":
         Path("tests/synthetic.txt"),
         Path("tests/challenge.txt"),
         Path("tests/final_check.txt"),
+        Path("tests/unseen.txt"),
     ]
     cases = [list(map(fixture, src.read_text().splitlines())) for src in datasets]
-    it = iter(model_batch([text for group in cases for text, _ in group], sys.argv[1]))
     for src, rows in zip(datasets, cases):
+        it = iter(model_batch([text for text, _ in rows], sys.argv[1]))
         total = Counter()
         for i, (text, gold) in enumerate(rows, 1):
             spans = detect(text, next(it), KEYS)
