@@ -23,6 +23,7 @@ _DIGITS = str.maketrans(
 )
 _MOBILE = re.compile(r"(?<!\d)(?:\+86[ .-]?)?1[3-9]\d[ .-]?\d{4}[ .-]?\d{4}(?!\d)")
 _ID = re.compile(r"(?<!\d)\d{17}[0-9Xx](?!\d)")
+_LANDLINE = re.compile(r"(?<!\d)0\d{2,3}[- ]\d{7,8}(?!\d)")
 _SUFFIX = re.compile(r"尾号(?:是|为)?[ ：:]*([0-9]{4})(?!\d)")
 
 
@@ -32,6 +33,7 @@ def rule_spans(text: str, keywords: Iterable[str] = ()) -> list[Span]:
     hits = set()
     for kind, pattern, group in (
         ("电话", _MOBILE, 0),
+        ("电话", _LANDLINE, 0),
         ("身份证", _ID, 0),
         ("尾号", _SUFFIX, 1),
     ):

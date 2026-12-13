@@ -4,37 +4,29 @@
 
 **当前处于实验阶段，只用虚构数据。** 尚未接入微信、云端 Agent 或操作系统审批。模型会漏检，请勿上传真实聊天、数据库、密钥或含个人信息的日志，包括在 Issue 中。
 
-## 进度
+## 0.1.0a1 · Linux 本地后端
+
+[安装、演示和边界说明](docs/BACKEND.md) · [本轮测试报告](docs/QUALITY.md) · [第一版规范](docs/V1.md)
+
+现在可以运行从内存文字批次、离线模型识别、入库前本地复核到 AES-256-GCM 映射、增量事务和 MCP 一次性领取的虚构演示。微信采集解密、真实系统身份验证和云端投递仍未完成实机验收。不要处理真实记录。
+
+在 Linux x86-64、Python 3.12、libseccomp 和 /dev/shm 环境下，从仓库根目录运行。模型文件约 945 MB，下载完成后由本机推理。
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install '.[model]'
+python -m unittest discover -s tests -v
+python -m experiments.weights ./models/privacy-filter
+python -m experiments.demo ./models/privacy-filter
+python -m experiments.quality ./models/privacy-filter
+```
+
+最近一次冻结后新增测试中，39 个隐私字段里有 36 个完整遮住。修复发现的 3 处漏检后，全部 264 条已知消息的 243 个标注字段都能遮住，其中 225 个类型与边界完全准确。仍需人工复核，尤其注意称呼、联系方式和上下文隐含身份。
+
+## 历史实验
 
 - [Qwen3.5 与 Privacy Filter 对照实验](docs/COMPARISON.md)对比同一批虚构中文消息的字段覆盖、误报和长输入资源占用。
 - [第一版设计规范](docs/V1.md)记录确认的范围与权限边界。
 - [首轮可行性报告](docs/FEASIBILITY.md)包含 Privacy Filter 中文测试、增量事务、授权和本地 MCP 的独立验证。
 - [复现实验](docs/evidence/README.md)包含虚构样本、测试方法和原始统计。
-
-首轮复核集的 32 个字段中，Privacy Filter Q4 加规则完整覆盖 21 个，其中类型与边界完全匹配 11 个。完整覆盖只说明字符被遮住，不能证明匿名或授权范围正确。
-
-## 本地检查
-
-在 Linux x86-64、Python 3.12 环境安装 libseccomp，确保 /dev/shm 可用。以下命令仅运行隔离探针、虚构事务和本地 stdio 协议测试，不下载模型。
-
-```bash
-python -m venv .venv
-source .venv/bin/activate
-python -m pip install cryptography==50.0.0 mcp==1.29.0
-python docs/evidence/guard.py
-python docs/evidence/txn.py
-python docs/evidence/protocol.py
-```
-
-测试脚本依赖断言，请勿使用 Python 优化模式。模型权重和本地数据不随仓库发布。
-
-## 文字片段识别
-
-[规则模块](chatveil/spans.py)扫描手机号、证件号码、尾号和自定义字面词。中文数字和全角数字按等长字符转换匹配，返回原文中的 Unicode 码点区间，左闭右开。完全相同的候选会去重，位置非法或片段交叠会触发 `ReviewRequired`，调用方必须停止处理。通过位置检查不代表没有漏检。
-
-使用 Python 3.12 标准库即可运行单元测试和固定样本回放。
-
-```bash
-python -m unittest discover -s tests -v
-python -m experiments.replay
-```
