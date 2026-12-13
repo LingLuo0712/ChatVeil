@@ -20,8 +20,11 @@ def model_batch(texts, root):
             payload = b""
         else:
             payload = json.dumps(texts, ensure_ascii=False).encode()
+        command = [sys.executable, *flags, "-B", "-m", "chatveil.worker", str(root)]
+        if os.name == "nt" and getattr(sys, "frozen", False):
+            command = [sys.executable, "--fixture-worker", str(root)]
         proc = subprocess.run(
-            [sys.executable, *flags, "-B", "-m", "chatveil.worker", str(root)],
+            command,
             input=payload,
             stdout=subprocess.PIPE,
             stderr=subprocess.DEVNULL,
