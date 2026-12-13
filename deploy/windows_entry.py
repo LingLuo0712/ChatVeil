@@ -14,7 +14,10 @@ def smoke(model):
     import tkinter as tk
     from chatveil.vault import require
     from chatveil.gateway import tools
-    from chatveil.win_fixture import TEXTS
+    from chatveil.win_fixture import TEXTS, KEYWORDS
+    from chatveil.categories import ALL
+    from chatveil.service import Broker
+    from chatveil.settings import FilterDialog
     from win32com.shell import shell, shellcon
 
     require(shell.SHGetFolderPath(0, shellcon.CSIDL_LOCAL_APPDATA, None, 0))
@@ -26,17 +29,22 @@ def smoke(model):
         # No unattended grant. Check the fixed model output in an isolated database.
         from chatveil.recognition import recognize
 
-        spans = recognize(list(TEXTS), model)
-        require(len(spans) == 3 and all(spans))
+        spans = recognize(list(TEXTS), model, KEYWORDS)
+        require(len(spans) == len(TEXTS) and all(spans))
+        require({s.kind for row in spans for s in row} == ALL)
+        root = tk.Tk()
+        root.withdraw()
+        chooser = FilterDialog(root, Broker(vault, model))
+        require(chooser.selected() == ALL)
+        chooser.choose(ALL - {"链接"})
+        require("链接" not in chooser.selected())
+        root.update_idletasks()
+        root.destroy()
         library = vault.library
         vault.close()
         reopened = profile(home)
         require(reopened.library == library)
         reopened.close()
-    root = tk.Tk()
-    root.withdraw()
-    root.update_idletasks()
-    root.destroy()
     print("Windows package: Tk, model subprocess, DPAPI, SQLite, MCP and WebAuthn imports OK")
 
 
@@ -62,7 +70,7 @@ def launch():
             root.withdraw()
             ok = messagebox.askyesno(
                 "ChatVeil · 首次使用",
-                "演示只处理三条内置虚构消息。是否从 Hugging Face 下载约 945 MB 的 OpenAI Privacy Filter 官方模型？\n\n下载时请保留控制台窗口。",
+                "演示只处理内置虚构消息。是否从 Hugging Face 下载约 945 MB 的 OpenAI Privacy Filter 官方模型？\n\n下载时请保留控制台窗口。",
             )
             if not ok:
                 root.destroy()

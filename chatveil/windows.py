@@ -13,8 +13,11 @@ from tkinter import messagebox, ttk
 
 from .popup import Panel
 from .service import Broker
-from .vault import Message, Peer, Vault, require
-from .win_fixture import TEXTS
+from .vault import Message, Peer, require
+from .filtering import PreviewVault
+from .settings import FilterDialog
+from .categories import ALL
+from .win_fixture import TEXTS, KEYWORDS
 from .win_identity import check_private, enroll, protected_key, verify
 
 
@@ -27,7 +30,7 @@ def profile(home):
     if not new:
         check_private(keyfile)
     key = protected_key(keyfile, create=new)
-    return Vault(home, key, create=new)
+    return PreviewVault(home, key, create=new)
 
 
 def ingest_fixture(broker):
@@ -41,7 +44,7 @@ def ingest_fixture(broker):
         )
         for i, text in enumerate(TEXTS)
     ]
-    return broker.vault.ingest(messages, broker.model, review=broker.preview)
+    return broker.vault.ingest(messages, broker.model, KEYWORDS, review=broker.preview)
 
 
 class Gateway:
@@ -97,6 +100,9 @@ class Desktop:
             top, text="只处理内置虚构样本。正在检查本地库和模型…", wraplength=740
         )
         self.status.pack(anchor="w", pady=6)
+        self.filters = ttk.Button(top, command=self.settings)
+        self.filters.pack(side="left", padx=(0, 6))
+        self.update_filters()
         self.show = ttk.Button(top, text="查看脱敏结果", state="disabled", command=self.show_rows)
         self.show.pack(side="left")
         self.register = ttk.Button(top, text="注册 Windows 验证", command=self.register_local)
@@ -137,7 +143,9 @@ class Desktop:
                 self.stop()
                 return
             if event == "ready":
-                self.status.configure(text="3 条虚构消息已入库。可查看脱敏版本，或测试一次性授权。")
+                self.status.configure(
+                    text=f"{len(TEXTS)} 条虚构消息已入库。可调整过滤类型，查看效果或测试授权。"
+                )
                 self.show.configure(state="normal")
                 self.ask.configure(state="normal")
             elif event == "failed":
@@ -163,6 +171,18 @@ class Desktop:
         info = self.gateway.call("query")
         return {"library": info["library"], "chat": info["chats"][0]["chat"]}
 
+    def update_filters(self):
+        count = len(self.broker.vault.enabled)
+        self.filters.configure(text=f"过滤设置  {count}/{len(ALL)}")
+        self.ask_state = count > 0
+
+    def settings(self):
+        dialog = FilterDialog(self.root, self.broker)
+        self.root.wait_window(dialog.window)
+        self.update_filters()
+        if self.panel.active and not self.broker.review.pending():
+            self.panel.clear()
+
     def show_rows(self):
         if self.broker.access.paused:
             return
@@ -184,6 +204,11 @@ class Desktop:
 
     def request(self):
         if self.broker.access.paused or self.local_request:
+            return
+        if not self.ask_state or not any(
+            r["fields"] for r in self.gateway.call("read", **self.scope())["messages"]
+        ):
+            messagebox.showinfo("无待解密字段", "本次没有被过滤的字段。可在过滤设置中重新开启。")
             return
         result = self.gateway.call(
             "request", **self.scope(), reason="检查虚构字段能否按选择单独恢复"
@@ -213,7 +238,7 @@ def main():
 
         home = (
             Path(shell.SHGetFolderPath(0, shellcon.CSIDL_LOCAL_APPDATA, None, 0))
-            / "ChatVeil-Synthetic-v2"
+            / "ChatVeil-Synthetic-v3"
         )
         vault = profile(home)
         Desktop(root, Broker(vault, args.model.resolve()), home, args.mcp)

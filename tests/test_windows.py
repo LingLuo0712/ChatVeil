@@ -7,7 +7,9 @@ import unittest
 from unittest.mock import patch
 
 from chatveil.vault import Message, Refused, Vault
-from chatveil.win_fixture import TEXTS
+from chatveil.win_fixture import TEXTS, KEYWORDS
+from chatveil.filtering import PreviewVault
+from chatveil.categories import ALL
 from chatveil.win_identity import check_private, protected_key, verify
 
 
@@ -65,14 +67,24 @@ class WindowsIntegration(unittest.TestCase):
     @unittest.skipUnless(os.getenv("CHATVEIL_WEIGHTS"), "needs verified model")
     def test_windows_model(self):
         with tempfile.TemporaryDirectory() as tmp:
-            db = Vault(Path(tmp) / "fixture", os.urandom(32), create=True)
+            db = PreviewVault(Path(tmp) / "fixture", os.urandom(32), create=True)
             try:
-                messages = [Message("test", str(i), 100 + i, t) for i, t in enumerate(TEXTS)]
+                messages = [Message("synthetic", str(i), 100 + i, t) for i, t in enumerate(TEXTS)]
                 self.assertEqual(
-                    db.ingest(messages, os.environ["CHATVEIL_WEIGHTS"], review=lambda _: True), 3
+                    db.ingest(
+                        messages, os.environ["CHATVEIL_WEIGHTS"], KEYWORDS, review=lambda _: True
+                    ),
+                    len(TEXTS),
                 )
                 rows = db.read(db.library, db.chats()["chats"][0]["chat"])
-                self.assertEqual(len(rows), 3)
+                self.assertEqual(len(rows), len(TEXTS))
+                self.assertNotIn("example.org/guide", str(rows))
+                self.assertEqual({f["kind"] for r in rows for f in r["fields"]}, ALL)
+                db.save_filters(ALL - {"链接"})
+                self.assertIn(
+                    "www.example.org/guide",
+                    str(db.read(db.library, db.chats()["chats"][0]["chat"])),
+                )
                 for value in ("林星禾", "13800000000", "demo@example.invalid"):
                     self.assertNotIn(value, str(rows))
             finally:

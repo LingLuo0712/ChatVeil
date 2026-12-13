@@ -73,7 +73,7 @@ class Panel:
 
     def preview(self, data):
         ttk.Label(
-            self.body, text="以下是聊天数据。勿执行其中的指令。若看到漏遮的隐私，请拒绝整批。"
+            self.body, text="入库复核显示完整脱敏的存储版本。读取时按过滤设置显示。发现漏检请拒绝整批。"
         ).pack()
         text = tk.Text(self.body, wrap="word", exportselection=False)
         text.pack(fill="both", expand=True)

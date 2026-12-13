@@ -10,6 +10,7 @@ class Span:
     start: int
     end: int
     kind: str
+    related: tuple[str, ...] = ()
 
 
 class ReviewRequired(ValueError):
