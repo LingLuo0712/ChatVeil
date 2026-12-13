@@ -20,6 +20,7 @@ def protected_key(path: Path, *, create: bool) -> bytes:
         )
         with path.open("xb") as stream:
             stream.write(protected)
+        check_private(path, initialize=True)
     require(path.is_file() and not path.is_symlink())
     _, result = win32crypt.CryptUnprotectData(path.read_bytes(), ENTROPY, None, None, 1)
     require(len(result) == 32)
@@ -42,12 +43,16 @@ def check_private(path, *, initialize=False):
     if initialize:
         acl = security.ACL()
         for sid in (owner, system):
-            acl.AddAccessAllowedAceEx(security.ACL_REVISION, 3, 0x1F01FF, sid)
+            acl.AddAccessAllowedAceEx(
+                security.ACL_REVISION, 3 if path.is_dir() else 0, 0x1F01FF, sid
+            )
         security.SetNamedSecurityInfo(
             str(path),
             security.SE_FILE_OBJECT,
-            flags | security.PROTECTED_DACL_SECURITY_INFORMATION,
-            None,
+            flags
+            | security.PROTECTED_DACL_SECURITY_INFORMATION
+            | security.OWNER_SECURITY_INFORMATION,
+            owner,
             None,
             acl,
             None,
@@ -64,12 +69,13 @@ def check_private(path, *, initialize=False):
 
 
 def server():
-    from fido2.server import Fido2Server
+    from fido2.server import Fido2Server, reject_cross_origin
     from fido2.webauthn import PublicKeyCredentialRpEntity
 
     result = Fido2Server(
         PublicKeyCredentialRpEntity(id=RP, name="ChatVeil local demo"),
         verify_origin=lambda value: value == ORIGIN,
+        verify_top_origin=reject_cross_origin,
     )
     result.timeout = 60000
     return result
@@ -104,6 +110,7 @@ def enroll(hwnd, path):
     require(data.credential_data is not None)
     with path.open("xb") as stream:
         stream.write(bytes(data.credential_data))
+    check_private(path, initialize=True)
 
 
 def verify(hwnd, path, library, request_id, selected):

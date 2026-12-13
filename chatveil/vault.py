@@ -87,7 +87,7 @@ class Vault:
             if create:
                 with path.open("xb"):
                     pass
-            check_private(path)
+            check_private(path, initialize=create)
         else:
             if create:
                 root.mkdir(mode=0o700, parents=True, exist_ok=True)
