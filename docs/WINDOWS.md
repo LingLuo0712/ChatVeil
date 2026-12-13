@@ -40,3 +40,9 @@ py -3.12 -m venv .venv
 可选的 --mcp 模式在当前桌面进程中将 query、read、request、status 暴露给启动它的本机 stdio 测试客户端。不会开启网络监听。入库复核、凭据注册和最终批准都只在本机 GUI 进行。只允许可信的本地测试宿主，尚未实现云端身份映射。
 
 自动测试运行 `python -X utf8 -m unittest discover -s tests -p test_windows.py -v`。把环境变量 CHATVEIL_WEIGHTS 设为模型目录可包含真实推理。自动测试不会注册 Windows 通行密钥或执行真人验证。
+
+## 本次交付核验
+
+[Windows Server 2022 x64 测试与构建](https://github.com/LingLuo0712/ChatVeil/actions/runs/49085146326) 对应程序提交 def4409。包含设置弹窗、16 类逐项开关、持久化、真实模型推理、DPAPI 重开和打包程序自检。未用真实身份做 PIN 或生物识别验收。
+
+ChatVeil-Windows-x64-0.1.0a3.zip 的 SHA-256 为 `a9cb8275ca63a4556b87413d287ae9ed2a64a5052223b42c64305d1adccb0cf0`。
