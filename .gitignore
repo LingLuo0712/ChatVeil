@@ -1,0 +1,15 @@
+__pycache__/
+.venv/
+*.pyc
+.env*
+*.key
+*.pem
+*.db*
+*.sqlite*
+*.gguf
+*.onnx*
+*.safetensors
+*.log
+data/
+models/
+private/

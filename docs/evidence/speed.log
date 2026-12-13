@@ -1,0 +1,24 @@
+512
+load_s 1.438 peak_MiB 838.6 ['input_ids', 'attention_mask']
+512 s 0.4472 peak_MiB 957.7
+512 s 0.4535 peak_MiB 1003.2
+512 s 0.4474 peak_MiB 1003.2
+0
+2048
+load_s 1.219 peak_MiB 837.6 ['input_ids', 'attention_mask']
+2048 s 2.929 peak_MiB 1709.2
+2048 s 2.5065 peak_MiB 2489.4
+2048 s 2.4686 peak_MiB 2490.0
+0
+4096b
+load_s 1.125 peak_MiB 837.6 ['input_ids', 'attention_mask']
+4096 s 7.4447 peak_MiB 4036.3
+4096 s 7.2554 peak_MiB 4166.2
+4096 s 7.1131 peak_MiB 4166.3
+16384
+onnxruntime.capi.onnxruntime_pybind11_state.Fail: [ONNXRuntimeError] : 1 : FAIL : Non-zero status code returned while running FusedMatMul node. Name:'/model/layers.0/attn/scores/MatMul/MatmulTransposeFusion/' Status Message: /onnxruntime_src/onnxruntime/core/framework/bfc_arena.cc:360 void* onnxruntime::BFCArena::AllocateRawInternal(size_t, bool, onnxruntime::Stream*) Failed to allocate memory for requested buffer of size 15032385536
+
+1
+window
+load_s 1.141 peak_MiB 837.6 ['input_ids', 'attention_mask']
+43 windows 18.013157654999986 s peak_MiB 1017.6

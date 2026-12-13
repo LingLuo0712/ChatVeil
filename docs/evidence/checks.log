@@ -1,0 +1,7 @@
+socket before OK, after denied IPv4/6; dumpable=0, core limit=0
+PASS simulated model/crypto/interruption rollback and uncommitted child exit
+PASS reopen/replay, 5 messages, 10 occurrences, 5 unique mappings/nonces, same name separated
+PASS exact UTF-8 field recovery, reject different library, altered ciphertext and swapped rows
+PASS binding, reject empty/expired/denied/missing/expanded/future, one-shot, 1 of 8 concurrent redemptions
+protocol 2025-11-25 ['query', 'read', 'request', 'status']
+PASS range, order, reject invalid scope, pending, unknown denied, no approve/decrypt tools
