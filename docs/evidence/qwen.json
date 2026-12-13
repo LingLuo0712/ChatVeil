@@ -1,0 +1,114 @@
+{
+  "0.8B": {
+    "identification": [
+      {
+        "dataset": "samples",
+        "raw": {
+          "gold": 31,
+          "predicted": 14,
+          "exact": 7,
+          "covered": 10,
+          "negative": 4
+        },
+        "hybrid": {
+          "gold": 31,
+          "predicted": 22,
+          "exact": 15,
+          "covered": 18,
+          "negative": 4
+        },
+        "invalid_rows": 19,
+        "seconds": 17.99,
+        "peak_rss_kib": 893140
+      },
+      {
+        "dataset": "holdout",
+        "raw": {
+          "gold": 32,
+          "predicted": 15,
+          "exact": 8,
+          "covered": 10,
+          "negative": 5
+        },
+        "hybrid": {
+          "gold": 32,
+          "predicted": 19,
+          "exact": 12,
+          "covered": 14,
+          "negative": 5
+        },
+        "invalid_rows": 18,
+        "seconds": 16.58,
+        "peak_rss_kib": 893140
+      }
+    ],
+    "prefill": [
+      {
+        "tokens": 4096,
+        "seconds": 34.748809282,
+        "peak_rss_kib": 887160
+      },
+      {
+        "tokens": 8192,
+        "seconds": 64.4435871,
+        "peak_rss_kib": 940904
+      }
+    ]
+  },
+  "2B": {
+    "identification": [
+      {
+        "dataset": "samples",
+        "raw": {
+          "gold": 31,
+          "predicted": 22,
+          "exact": 8,
+          "covered": 18,
+          "negative": 4
+        },
+        "hybrid": {
+          "gold": 31,
+          "predicted": 30,
+          "exact": 16,
+          "covered": 23,
+          "negative": 4
+        },
+        "invalid_rows": 14,
+        "seconds": 38.42,
+        "peak_rss_kib": 2010572
+      },
+      {
+        "dataset": "holdout",
+        "raw": {
+          "gold": 32,
+          "predicted": 25,
+          "exact": 11,
+          "covered": 19,
+          "negative": 5
+        },
+        "hybrid": {
+          "gold": 32,
+          "predicted": 27,
+          "exact": 15,
+          "covered": 20,
+          "negative": 5
+        },
+        "invalid_rows": 9,
+        "seconds": 32.51,
+        "peak_rss_kib": 2010572
+      }
+    ],
+    "prefill": [
+      {
+        "tokens": 4096,
+        "seconds": 42.036708008,
+        "peak_rss_kib": 1975144
+      },
+      {
+        "tokens": 8192,
+        "seconds": 91.207488515,
+        "peak_rss_kib": 2025448
+      }
+    ]
+  }
+}

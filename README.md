@@ -6,6 +6,7 @@
 
 ## 进度
 
+- [Qwen3.5 与 Privacy Filter 对照实验](docs/COMPARISON.md)对比同一批虚构中文消息的字段覆盖、误报和长输入资源占用。
 - [第一版设计规范](docs/V1.md)记录确认的范围与权限边界。
 - [首轮可行性报告](docs/FEASIBILITY.md)包含 Privacy Filter 中文测试、增量事务、授权和本地 MCP 的独立验证。
 - [复现实验](docs/evidence/README.md)包含虚构样本、测试方法和原始统计。
