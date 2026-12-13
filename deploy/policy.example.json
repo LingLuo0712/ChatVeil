@@ -1,0 +1,8 @@
+{
+  "agent": "local-agent-01",
+  "destination": "local-test-client",
+  "roles": {"1000":"ui","1201":"gateway","1202":"source"},
+  "home": "/var/lib/chatveil",
+  "socket": "/run/chatveil/broker.sock",
+  "model": "/opt/chatveil/model"
+}

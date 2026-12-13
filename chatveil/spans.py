@@ -1,7 +1,8 @@
 """Use Unicode code-point offsets into the original, unchanged message."""
+
+import re
 from collections.abc import Iterable
 from dataclasses import dataclass
-import re
 
 
 @dataclass(frozen=True, order=True)
@@ -17,8 +18,8 @@ class ReviewRequired(ValueError):
 
 # One code point in, one out. Matching never rewrites the source string.
 _DIGITS = str.maketrans(
-    "０１２３４５６７８９零一二三四五六七八九〇幺Ｘｘ．－",
-    "0123456789012345678901Xx.-",
+    "＋０１２３４５６７８９零一二三四五六七八九〇幺Ｘｘ．－",
+    "+0123456789012345678901Xx.-",
 )
 _MOBILE = re.compile(r"(?<!\d)(?:\+86[ .-]?)?1[3-9]\d[ .-]?\d{4}[ .-]?\d{4}(?!\d)")
 _ID = re.compile(r"(?<!\d)\d{17}[0-9Xx](?!\d)")
@@ -54,9 +55,11 @@ def validate_spans(text: str, candidates: Iterable[Span]) -> tuple[Span, ...]:
     for span in candidates:
         if not (
             isinstance(span, Span)
-            and type(span.start) is int and type(span.end) is int
+            and type(span.start) is int
+            and type(span.end) is int
             and 0 <= span.start < span.end <= len(text)
-            and isinstance(span.kind, str) and span.kind.strip()
+            and isinstance(span.kind, str)
+            and span.kind.strip()
         ):
             raise ReviewRequired("invalid span")
         unique.add(span)

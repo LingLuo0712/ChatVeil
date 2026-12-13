@@ -13,3 +13,7 @@ __pycache__/
 data/
 models/
 private/
+*.egg-info/
+build/
+dist/
+.ruff_cache/

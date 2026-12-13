@@ -1,0 +1,33 @@
+[Unit]
+Description=ChatVeil local synthetic test broker
+After=local-fs.target
+
+[Service]
+Type=simple
+User=chatveil
+Group=chatveil-ipc
+RuntimeDirectory=chatveil
+RuntimeDirectoryMode=0750
+StateDirectory=chatveil
+StateDirectoryMode=0700
+WorkingDirectory=/opt/chatveil
+LoadCredentialEncrypted=master:/etc/chatveil/master.cred
+# Optional, one keyword per line in an OS-encrypted credential
+# LoadCredentialEncrypted=keywords:/etc/chatveil/keywords.cred
+ExecStart=/opt/chatveil/venv/bin/python -I -B -m chatveil.service /etc/chatveil/policy.json
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateNetwork=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+RestrictAddressFamilies=AF_UNIX
+CapabilityBoundingSet=
+LimitCORE=0
+MemorySwapMax=0
+StandardOutput=null
+StandardError=null
