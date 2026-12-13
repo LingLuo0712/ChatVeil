@@ -76,17 +76,30 @@ class Vault:
     def __init__(self, home, master, *, create=False):
         require(type(master) is bytes and len(master) == 32)
         root = Path(home).absolute()
-        if create:
-            root.mkdir(mode=0o700, parents=True, exist_ok=True)
-        require(
-            not root.is_symlink()
-            and root.stat().st_uid == os.getuid()
-            and root.stat().st_mode & 0o077 == 0
-        )
         path = root / "vault.sqlite3"
-        if create:
-            os.close(os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600))
-        require(not path.is_symlink() and path.is_file() and path.stat().st_mode & 0o077 == 0)
+        if os.name == "nt":
+            from .win_identity import check_private
+
+            new = create and not root.exists()
+            if new:
+                root.mkdir(mode=0o700)
+            check_private(root, initialize=new)
+            if create:
+                with path.open("xb"):
+                    pass
+            check_private(path)
+        else:
+            if create:
+                root.mkdir(mode=0o700, parents=True, exist_ok=True)
+            require(
+                not root.is_symlink()
+                and root.stat().st_uid == os.getuid()
+                and root.stat().st_mode & 0o077 == 0
+            )
+            path = root / "vault.sqlite3"
+            if create:
+                os.close(os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600))
+            require(not path.is_symlink() and path.is_file() and path.stat().st_mode & 0o077 == 0)
         self.lock = threading.RLock()
         self.writer = threading.Lock()
         self.db = sqlite3.connect(

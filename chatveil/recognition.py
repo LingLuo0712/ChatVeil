@@ -1,4 +1,5 @@
 import json
+import os
 import subprocess
 import sys
 
@@ -11,9 +12,17 @@ def model_batch(texts, root):
         raise ReviewRequired("batch size")
     try:
         flags = ["-I"] if sys.flags.isolated else []
+        if os.name == "nt":
+            from .win_fixture import TEXTS
+
+            if tuple(texts) != TEXTS:
+                raise ReviewRequired("synthetic batch only")
+            payload = b""
+        else:
+            payload = json.dumps(texts, ensure_ascii=False).encode()
         proc = subprocess.run(
             [sys.executable, *flags, "-B", "-m", "chatveil.worker", str(root)],
-            input=json.dumps(texts, ensure_ascii=False).encode(),
+            input=payload,
             stdout=subprocess.PIPE,
             stderr=subprocess.DEVNULL,
             timeout=300,

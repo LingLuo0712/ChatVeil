@@ -2,10 +2,11 @@
 
 import ctypes as c
 import errno
-import resource
 
 
 def restrict(*, files=False, local=False):
+    import resource
+
     resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
     libc = c.CDLL(None)
     if libc.prctl(4, 0, 0, 0, 0) or libc.prctl(38, 1, 0, 0, 0):

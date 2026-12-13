@@ -77,11 +77,20 @@ def load(root):
 
 def main():
     os.environ.update(TOKENIZERS_PARALLELISM="false", OPENBLAS_NUM_THREADS="1")
+    if os.name == "nt":
+        # Windows adapter has no general plaintext ingress. No seccomp emulation.
+        from .win_fixture import TEXTS
+
+        if sys.stdin.buffer.read(1):
+            raise ValueError("fixture input only")
+        predict = load(Path(sys.argv[1]))
+        json.dump([predict(t) for t in TEXTS], sys.stdout)
+        return
     restrict()
     predict = load(Path(sys.argv[1]))
     predict("测试")
     restrict(files=True)
-    data = json.load(sys.stdin)
+    data = json.load(sys.stdin.buffer)
     json.dump([predict(text) for text in data], sys.stdout)
 
 

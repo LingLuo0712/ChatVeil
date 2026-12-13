@@ -4,12 +4,14 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "chatveil"
-version = "0.1.0a1"
+version = "0.1.0a2"
 description = "Local Chinese chat privacy backend for synthetic testing"
 requires-python = ">=3.12,<3.14"
 dependencies = ["cryptography==50.0.0", "mcp==1.29.0"]
 
 [project.optional-dependencies]
+windows = ["pywin32==312; sys_platform == 'win32'", "fido2==2.3.0"]
+
 model = ["numpy==2.3.5", "onnxruntime==1.32.0", "tokenizers==0.23.3"]
 
 [tool.setuptools]
