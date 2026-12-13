@@ -17,3 +17,7 @@ private/
 build/
 dist/
 .ruff_cache/
+*.dpapi
+verifier.bin
+*.spec
+ChatVeil-Synthetic-v2/

@@ -4,6 +4,12 @@
 
 **当前处于实验阶段，只用虚构数据。** 尚未接入微信、云端 Agent 或操作系统审批。模型会漏检，请勿上传真实聊天、数据库、密钥或含个人信息的日志，包括在 Issue 中。
 
+## 0.1.0a2 · Windows x64 虚构数据预览版
+
+[Windows 运行说明](docs/WINDOWS.md) · [Windows 自动测试和构建](https://github.com/LingLuo0712/ChatVeil/actions/workflows/windows.yml)
+
+解压完整程序包，双击 ChatVeil.exe。首次运行需确认下载约 945 MB 的官方模型。可查看三条内置虚构消息的脱敏效果、尝试拒绝申请，或选择注册 Windows 本机验证凭据来测试单次授权。程序不读取微信，不接受真实聊天。当前用户的 DPAPI 和访问控制表无法隔离同账户程序，桌面真人验证和独立账户边界仍需验收。
+
 ## 0.1.0a1 · Linux 本地后端
 
 [安装、演示和边界说明](docs/BACKEND.md) · [本轮测试报告](docs/QUALITY.md) · [第一版规范](docs/V1.md)
